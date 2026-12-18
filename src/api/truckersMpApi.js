@@ -1,4 +1,4 @@
-const BASE_API = 'https://api.codetabs.com/v1/proxy/?quest=https://api.truckersmp.com/v2'
+const BASE_API = 'https://api.truckersmp.com/v2'
 const { logRequestSuccess, logRequestError } = require('../util/requestLog')
 
 async function request (http, name, path, resolveData) {
@@ -9,7 +9,8 @@ async function request (http, name, path, resolveData) {
   } catch (error) {
     logRequestError(name, url, error)
     return {
-      error: true
+      error: true,
+      notFound: error.response?.status === 404
     }
   }
 
@@ -35,14 +36,10 @@ async function request (http, name, path, resolveData) {
 }
 
 function resolveTruckersMpResponse (result) {
-  let data = {
-    error: typeof result.error === 'boolean' ? result.error : JSON.parse(result.error)
+  if ((result?.error === false || result?.error === 'false') && result.response != null) {
+    return { error: false, data: result.response }
   }
-  if (!data.error) {
-    data.data = result.response
-  }
-
-  return data
+  return { error: true }
 }
 
 module.exports = {

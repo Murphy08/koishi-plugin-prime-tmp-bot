@@ -25,7 +25,7 @@ async function loadPositionData (ctx, cfg, session, inputTmpId) {
   const playerInfo = await truckersMpApi.player(ctx.http, tmpId)
   if (playerInfo.error) {
     return {
-      error: '查询玩家信息失败，请重试'
+      error: playerInfo.notFound ? '玩家不存在' : '查询玩家信息失败，请重试'
     }
   }
 
@@ -69,13 +69,13 @@ async function loadPositionData (ctx, cfg, session, inputTmpId) {
     heading: currentPlayerHeading
   })
 
-  const promodsServerIdList = [50, 51]
-  const country = await baiduTranslate(ctx, cfg, playerMapInfo.data.location.poi.country)
-  const realName = await baiduTranslate(ctx, cfg, playerMapInfo.data.location.poi.realName)
+  const location = truckyAppApi.playerLocation(playerMapInfo.data)
+  const country = await baiduTranslate(ctx, cfg, location.country)
+  const realName = await baiduTranslate(ctx, cfg, location.realName)
 
   return {
     data: {
-      mapType: promodsServerIdList.indexOf(playerMapInfo.data.server) !== -1 ? 'promods' : 'ets',
+      mapType: truckyAppApi.playerMapType(playerMapInfo.data),
       avatar: playerInfo.data.smallAvatar,
       username: playerInfo.data.name,
       serverName: playerMapInfo.data.serverDetails.name,

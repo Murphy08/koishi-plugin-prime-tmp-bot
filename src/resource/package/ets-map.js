@@ -4,14 +4,14 @@ const TMP_EMPTY_TILE = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACAD
 
 const mapConfig = {
   ets: {
-    tileUrl: 'https://map-cdn.krashnz.com/ets2map/ets2/v1.60',
+    tileUrl: 'https://map-cdn.krashnz.com/ets2map/ets2/v1.62',
     tileOffset: { x: -22, y: -22 },
     tileRange: { xMin: -100, xMax: 88, yMin: -124, yMax: 91 },
     calculateMapCoordinate(x, y) {
       x = Number(x);
       y = Number(y);
-      // TruckersMP compresses the ETS2 map around the UK on its public map.
-      if (x < -30100 && y < -0.14 * x - 10040) {
+      // Leave Iceland north of the UK map compression boundary.
+      if (x < -30100 && y < -0.14 * x - 10040 && y > -86000) {
         return [0.75 * x - 8337, 0.75 * y - 1000];
       }
       return [x, y];

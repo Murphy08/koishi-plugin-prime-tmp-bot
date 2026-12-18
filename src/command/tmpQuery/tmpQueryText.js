@@ -100,10 +100,11 @@ module.exports = async (ctx, cfg, session, tmpId) => {
   if (playerMapInfo && !playerMapInfo.error) {
     message += '\n📶在线状态: ' + (playerMapInfo.data.online ? `在线🟢 (${playerMapInfo.data.serverDetails.name})` : '离线⚫')
     if (playerMapInfo.data.online) {
+      const location = truckyAppApi.playerLocation(playerMapInfo.data)
       message += '\n🌍线上位置: '
-      message += await baiduTranslate(ctx, cfg, playerMapInfo.data.location.poi.country)
+      message += await baiduTranslate(ctx, cfg, location.country)
       message += ' - '
-      message += await baiduTranslate(ctx, cfg, playerMapInfo.data.location.poi.realName)
+      message += await baiduTranslate(ctx, cfg, location.realName)
     } else if (playerInfo.data.lastOnlineTime) {
       message += '\n📶上次在线: ' + dayjs(playerInfo.data.lastOnlineTime).fromNow(false)
     }

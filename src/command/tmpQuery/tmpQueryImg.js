@@ -86,24 +86,21 @@ module.exports = async (ctx, cfg, session, tmpId) => {
   if (playerMapInfo && !playerMapInfo.error) {
     data.isOnline = playerMapInfo.data.online;
     if (data.isOnline) {
+      const location = truckyAppApi.playerLocation(playerMapInfo.data);
       data.onlineServerName = playerMapInfo.data.serverDetails.name;
       data.onlineCountry = await baiduTranslate(
         ctx,
         cfg,
-        playerMapInfo.data.location.poi.country,
+        location.country,
       );
       data.onlineCity = await baiduTranslate(
         ctx,
         cfg,
-        playerMapInfo.data.location.poi.realName,
+        location.realName,
       );
       data.onlineX = playerMapInfo.data.x;
       data.onlineY = playerMapInfo.data.y;
-      data.onlineMapType = [50, 51].includes(
-        playerMapInfo.data.serverDetails.id ?? playerMapInfo.data.server,
-      )
-        ? "promods"
-        : "ets";
+      data.onlineMapType = truckyAppApi.playerMapType(playerMapInfo.data);
       const directionPlayer = !directionInfo.error && Array.isArray(directionInfo.data)
         ? directionInfo.data.find((item) => String(item.tmpId) === String(tmpId))
         : null;
